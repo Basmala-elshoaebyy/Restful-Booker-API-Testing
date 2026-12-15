@@ -1,0 +1,86 @@
+
+name: Restful Booker API Tests
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api-tests:
+    name: Run Restful Booker Functional Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare secure Postman environment
+        env:
+          RESTFUL_BOOKER_USERNAME: ${{ secrets.RESTFUL_BOOKER_USERNAME }}
+          RESTFUL_BOOKER_PASSWORD: ${{ secrets.RESTFUL_BOOKER_PASSWORD }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+
+          const source = 'environments/Restful Booker.postman_environment.json';
+          const environment = JSON.parse(fs.readFileSync(source, 'utf8'));
+
+          const replacements = {
+            username: process.env.RESTFUL_BOOKER_USERNAME,
+            password: process.env.RESTFUL_BOOKER_PASSWORD
+          };
+
+          for (const [key, value] of Object.entries(replacements)) {
+            if (!value) {
+              throw new Error(`Missing GitHub Secret for ${key}`);
+            }
+
+            const variable = environment.values.find(
+              item => item.key === key
+            );
+
+            if (!variable) {
+              throw new Error(`Environment variable not found: ${key}`);
+            }
+
+            variable.value = value;
+            variable.type = 'secret';
+          }
+
+          const output = path.join(
+            process.env.RUNNER_TEMP,
+            'restful-booker-environment.json'
+          );
+
+          fs.writeFileSync(output, JSON.stringify(environment, null, 2));
+          console.log('Secure Postman environment prepared.');
+          NODE
+
+      - name: Create report directory
+        run: mkdir -p reports/functional
+
+      - name: Run Restful Booker Functional Collection
+        uses: postmanlabs/postman-cli-action@v1
+        with:
+          command: >-
+            collection run collections/Restful-Booker-Functional.postman_collection.postman_collection.json
+            --environment ${{ runner.temp }}/restful-booker-environment.json
+            --reporters cli,html,junit
+            --reporter-html-export reports/functional/Restful-Booker-CI-Report.html
+            --reporter-junit-export reports/functional/Restful-Booker-CI-Results.xml
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Restful-Booker-Functional-Test-Reports
+          path: |
+            reports/functional/Restful-Booker-CI-Report.html
+            reports/functional/Restful-Booker-CI-Results.xml
+          if-no-files-found: warn
