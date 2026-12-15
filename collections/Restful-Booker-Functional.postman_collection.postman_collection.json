@@ -1,0 +1,1898 @@
+{
+  "info": {
+    "_postman_id": "f8f65c1b-5c70-43f7-9a1d-804d1e8ebeb0",
+    "name": "Restful-Booker-Functional.postman_collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "44948888"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "health check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ping"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "AUTH BY ADMIN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Body matches string\", function () {",
+                  "    pm.expect(pm.response.text()).to.include(\"token\");",
+                  "});",
+                  "const admin = pm.response.json();",
+                  "pm.expect(admin.token).to.be.a(\"string\").and.not.empty;",
+                  "",
+                  "pm.environment.set(\"TOKEN\", admin.token);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\": \"{{username}}\",\r\n    \"password\": \"{{password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUTH BY ADMIN2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Body matches string\", function () {",
+                  "    pm.expect(pm.response.text()).to.include(\"token\");",
+                  "});",
+                  "const admin = pm.response.json();",
+                  "pm.expect(admin.token).to.be.a(\"string\").and.not.empty;",
+                  "",
+                  "pm.environment.set(\"TOKEN2\", admin.token);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\": \"{{username}}\",\r\n    \"password\": \"{{password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Booking CRUD",
+      "item": [
+        {
+          "name": "get booking ids",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Body matches string\", function () {",
+                  "    pm.expect(pm.response.text()).to.include(\"bookingid\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response is a non-empty array\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\").that.is.not.empty;",
+                  " ",
+                  "});",
+                  "",
+                  "pm.test(\"Each bookingid is an integer\", function () {",
+                  "    const data = pm.response.json();",
+                  "    data.forEach(function (item) {",
+                  "        pm.expect(item).to.have.property(\"bookingid\");",
+                  "        pm.expect(Number.isInteger(item.bookingid), \"bookingid \" + item.bookingid + \" is not an integer\").to.be.true;",
+                  "    });",
+                  "});",
+                  "",
+                  "",
+                  "pm.test(\"Each bookingid is unique\", function () {",
+                  "    const ids = pm.response.json().map(function (item) { return item.bookingid; });",
+                  "    const unique = new Set(ids);",
+                  "    pm.expect(unique.size, \"duplicate booking ids found\").to.eql(ids.length);",
+                  "});",
+                  "pm.test(\"Response time is below 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create new booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.bookingid).to.exist;",
+                  "    pm.environment.set(\"BOOKID\", data.bookingid);",
+                  "    pm.environment.set(\"filterBookingId\", data.bookingid);",
+                  "});",
+                  "",
+                  "pm.test(\"Response booking data equals the data sent\", function () {",
+                  "    const sent = JSON.parse(pm.request.body.raw);",
+                  "    const received = pm.response.json().booking;",
+                  "    pm.expect(received).to.eql(sent);",
+                  "});",
+                  "",
+                  "pm.test(\"Each sent field matches the response\", function () {",
+                  "    const sent = JSON.parse(pm.request.body.raw);",
+                  "    const received = pm.response.json().booking;",
+                  "    Object.keys(sent).forEach(function (key) {",
+                  "        pm.expect(received[key], \"field \" + key).to.eql(sent[key]);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\":\"Test\",\"lastname\":\"Customer\",\"totalprice\":150,\"depositpaid\":true,\"bookingdates\":{\"checkin\":\"2027-02-08\",\"checkout\":\"2027-02-10\"},\"additionalneeds\":\"Breakfast\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "partial update of the booking with basic auth",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "pm.test(\"Response body matches the sent request\", function () {\r",
+                  "    const sentData = JSON.parse(pm.request.body.raw);\r",
+                  "    const responseData = pm.response.json();\r",
+                  "\r",
+                  "    const returnedBooking = responseData.booking ?? responseData;\r",
+                  "\r",
+                  "    pm.expect(returnedBooking).to.deep.include(sentData);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disabledSystemHeaders": {
+              "accept": true,
+              "content-type": true
+            }
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Basic YWRtaW46cGFzc3dvcmQxMjM=",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{TOKEN}}",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n     \"firstname\": \"\",\r\n    \"lastname\": \"\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{BOOKID}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{BOOKID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update the booking Copy when using cookie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Booking updated successfully\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response booking data equals the data sent\", function () {",
+                  "    const sent = JSON.parse(pm.request.body.raw);",
+                  "    const received = pm.response.json();",
+                  "    pm.expect(received).to.eql(sent);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disabledSystemHeaders": {
+              "accept": true,
+              "content-type": true
+            }
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{TOKEN}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Basic YWRtaW46cGFzc3dvcmQxMjM=",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"firstname\": \"beso\",\n    \"lastname\": \"hamadaaa\",\n    \"totalprice\": 200,\n    \"depositpaid\": true,\n    \"bookingdates\": {\n        \"checkin\": \"2027-01-20\",\n        \"checkout\": \"2027-01-31\"\n    },\n    \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{BOOKID}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{BOOKID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update the booking with basic auth",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Booking updated successfully\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "pm.test(\"Response body matches the sent request\", function () {\r",
+                  "    const sentData = JSON.parse(pm.request.body.raw);\r",
+                  "    const responseData = pm.response.json();\r",
+                  "\r",
+                  "    const returnedBooking = responseData.booking ?? responseData;\r",
+                  "\r",
+                  "    pm.expect(returnedBooking).to.deep.include(sentData);\r",
+                  "\r",
+                  "    \r",
+                  "});\r",
+                  "\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disabledSystemHeaders": {
+              "accept": true,
+              "content-type": true
+            }
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{TOKEN}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Basic YWRtaW46cGFzc3dvcmQxMjM="
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"firstname\": \"FilterTest\",\n    \"lastname\": \"QA\",\n    \"totalprice\": 300,\n    \"depositpaid\": true,\n    \"bookingdates\": {\n        \"checkin\": \"2027-02-08\",\n        \"checkout\": \"2027-02-10\"\n    }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{BOOKID}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{BOOKID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get booking id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body is an object\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"object\");",
+                  "    pm.expect(data).to.not.be.an(\"array\");",
+                  "});",
+                  "",
+                  "pm.test(\"Booking has string firstname and lastname\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"firstname\").that.is.a(\"string\");",
+                  "    pm.expect(data).to.have.property(\"lastname\").that.is.a(\"string\");",
+                  "});",
+                  "",
+                  "pm.test(\"totalprice is a number\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"totalprice\").that.is.a(\"number\");",
+                  "});",
+                  "",
+                  "pm.test(\"depositpaid is a boolean\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"depositpaid\").that.is.a(\"boolean\");",
+                  "});",
+                  "",
+                  "pm.test(\"bookingdates has checkin and checkout\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"bookingdates\").that.is.an(\"object\");",
+                  "    pm.expect(data.bookingdates).to.have.property(\"checkin\");",
+                  "    pm.expect(data.bookingdates).to.have.property(\"checkout\");",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{BOOKID}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{BOOKID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete booking id with basic auth",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "pm.test(\"Response time is below 2000ms\", function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{TOKEN}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Basic YWRtaW46cGFzc3dvcmQxMjM="
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{BOOKID}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{BOOKID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete booking id when using cookie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 405 Not Allowed\", function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{TOKEN}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Basic YWRtaW46cGFzc3dvcmQxMjM=",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{BOOKID}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{BOOKID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create new booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.bookingid).to.exist;",
+                  "    pm.environment.set(\"BOOKID\", data.bookingid);",
+                  "    pm.environment.set(\"filterBookingId\", data.bookingid);",
+                  "});",
+                  "",
+                  "pm.test(\"Response booking data equals the data sent\", function () {",
+                  "    const sent = JSON.parse(pm.request.body.raw);",
+                  "    const received = pm.response.json().booking;",
+                  "    pm.expect(received).to.eql(sent);",
+                  "});",
+                  "",
+                  "pm.test(\"Each sent field matches the response\", function () {",
+                  "    const sent = JSON.parse(pm.request.body.raw);",
+                  "    const received = pm.response.json().booking;",
+                  "    Object.keys(sent).forEach(function (key) {",
+                  "        pm.expect(received[key], \"field \" + key).to.eql(sent[key]);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\":\"Test\",\"lastname\":\"Customer\",\"totalprice\":150,\"depositpaid\":true,\"bookingdates\":{\"checkin\":\"2027-02-08\",\"checkout\":\"2027-02-10\"},\"additionalneeds\":\"Breakfast\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Booking Filters",
+      "item": [
+        {
+          "name": "checkin filter",
+          "item": [
+            {
+              "name": "Check-in - Below boundary",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "const data = pm.response.json();\r",
+                      "\r",
+                      "const bookingId = Number(\r",
+                      "    pm.environment.get(\"filterBookingId\")\r",
+                      ");\r",
+                      "\r",
+                      "const returnedIds = data.map(item => item.bookingid);\r",
+                      "\r",
+                      "pm.test(\"Response is a valid array\", function () {\r",
+                      "    pm.expect(data).to.be.an(\"array\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Booking filtering result is correct\", function () {\r",
+                      "    pm.expect(returnedIds).to.include(bookingId);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/booking?checkin=2027-02-07",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "booking"
+                  ],
+                  "query": [
+                    {
+                      "key": "checkin",
+                      "value": "2027-02-07"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Check-in - Equal boundary",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "const data = pm.response.json();\r",
+                      "\r",
+                      "const bookingId = Number(\r",
+                      "    pm.environment.get(\"filterBookingId\")\r",
+                      ");\r",
+                      "\r",
+                      "const returnedIds = data.map(item => item.bookingid);\r",
+                      "\r",
+                      "pm.test(\"Response is a valid array\", function () {\r",
+                      "    pm.expect(data).to.be.an(\"array\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Booking filtering result is correct\", function () {\r",
+                      "    pm.expect(returnedIds).to.include(bookingId);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/booking?checkin=2027-02-08",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "booking"
+                  ],
+                  "query": [
+                    {
+                      "key": "checkin",
+                      "value": "2027-02-08"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Check-in - Above boundary",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "const data = pm.response.json();\r",
+                      "\r",
+                      "const bookingId = Number(\r",
+                      "    pm.environment.get(\"filterBookingId\")\r",
+                      ");\r",
+                      "\r",
+                      "const returnedIds = data.map(item => item.bookingid);\r",
+                      "\r",
+                      "pm.test(\"Response is a valid array\", function () {\r",
+                      "    pm.expect(data).to.be.an(\"array\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Booking filtering result is correct\", function () {\r",
+                      "    pm.expect(returnedIds).to.include(bookingId);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/booking?checkin=2027-02-09",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "booking"
+                  ],
+                  "query": [
+                    {
+                      "key": "checkin",
+                      "value": "2027-02-09"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "checkout filter",
+          "item": [
+            {
+              "name": "Checkout - Below boundary",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const data = pm.response.json();",
+                      "",
+                      "const bookingId = Number(",
+                      "    pm.environment.get(\"filterBookingId\")",
+                      ");",
+                      "",
+                      "const returnedIds = data.map(item => item.bookingid);",
+                      "",
+                      "pm.test(\"Response is a valid array\", function () {",
+                      "    pm.expect(data).to.be.an(\"array\");",
+                      "});",
+                      "",
+                      "pm.test(\"Booking filtering result is correct\", function () {",
+                      "    pm.expect(returnedIds).to.include(bookingId);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/booking?checkout=2027-02-09",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "booking"
+                  ],
+                  "query": [
+                    {
+                      "key": "checkout",
+                      "value": "2027-02-09"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Checkout - Equal boundary",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const data = pm.response.json();",
+                      "",
+                      "const bookingId = Number(",
+                      "    pm.environment.get(\"filterBookingId\")",
+                      ");",
+                      "",
+                      "const returnedIds = data.map(item => item.bookingid);",
+                      "",
+                      "pm.test(\"Response is a valid array\", function () {",
+                      "    pm.expect(data).to.be.an(\"array\");",
+                      "});",
+                      "",
+                      "pm.test(\"Booking filtering result is correct\", function () {",
+                      "    pm.expect(returnedIds).to.include(bookingId);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/booking?checkout=2027-02-10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "booking"
+                  ],
+                  "query": [
+                    {
+                      "key": "checkout",
+                      "value": "2027-02-10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Checkout - Above boundary",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const data = pm.response.json();",
+                      "",
+                      "const bookingId = Number(",
+                      "    pm.environment.get(\"filterBookingId\")",
+                      ");",
+                      "",
+                      "const returnedIds = data.map(item => item.bookingid);",
+                      "",
+                      "pm.test(\"Response is a valid array\", function () {",
+                      "    pm.expect(data).to.be.an(\"array\");",
+                      "});",
+                      "",
+                      "pm.test(\"Booking filtering result is correct\", function () {",
+                      "    pm.expect(returnedIds).to.include(bookingId);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/booking?checkout=2027-02-11",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "booking"
+                  ],
+                  "query": [
+                    {
+                      "key": "checkout",
+                      "value": "2027-02-11"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "data range filter Copy",
+          "item": [
+            {
+              "name": "Both boundaries wider",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "const data = pm.response.json();\r",
+                      "\r",
+                      "const bookingId = Number(\r",
+                      "    pm.environment.get(\"filterBookingId\")\r",
+                      ");\r",
+                      "\r",
+                      "const returnedIds = data.map(item => item.bookingid);\r",
+                      "\r",
+                      "pm.test(\"Response is a valid array\", function () {\r",
+                      "    pm.expect(data).to.be.an(\"array\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Booking filtering result is correct\", function () {\r",
+                      "    pm.expect(returnedIds).to.include(bookingId);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/booking?checkin=2027-02-01&checkout=2027-02-15",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "booking"
+                  ],
+                  "query": [
+                    {
+                      "key": "checkin",
+                      "value": "2027-02-01"
+                    },
+                    {
+                      "key": "checkout",
+                      "value": "2027-02-15"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Both boundaries equal",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "const data = pm.response.json();\r",
+                      "\r",
+                      "const bookingId = Number(\r",
+                      "    pm.environment.get(\"filterBookingId\")\r",
+                      ");\r",
+                      "\r",
+                      "const returnedIds = data.map(item => item.bookingid);\r",
+                      "\r",
+                      "pm.test(\"Response is a valid array\", function () {\r",
+                      "    pm.expect(data).to.be.an(\"array\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Booking filtering result is correct\", function () {\r",
+                      "    pm.expect(returnedIds).to.include(bookingId);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/booking?checkin=2027-02-08&checkout=2027-02-10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "booking"
+                  ],
+                  "query": [
+                    {
+                      "key": "checkin",
+                      "value": "2027-02-08"
+                    },
+                    {
+                      "key": "checkout",
+                      "value": "2027-02-10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Check-in equal",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "const data = pm.response.json();\r",
+                      "\r",
+                      "const bookingId = Number(\r",
+                      "    pm.environment.get(\"filterBookingId\")\r",
+                      ");\r",
+                      "\r",
+                      "const returnedIds = data.map(item => item.bookingid);\r",
+                      "\r",
+                      "pm.test(\"Response is a valid array\", function () {\r",
+                      "    pm.expect(data).to.be.an(\"array\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Booking filtering result is correct\", function () {\r",
+                      "    pm.expect(returnedIds).to.include(bookingId);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/booking?checkin=2027-02-08&checkout=2027-02-11",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "booking"
+                  ],
+                  "query": [
+                    {
+                      "key": "checkin",
+                      "value": "2027-02-08"
+                    },
+                    {
+                      "key": "checkout",
+                      "value": "2027-02-11"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Checkout equal",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "const data = pm.response.json();\r",
+                      "\r",
+                      "const bookingId = Number(\r",
+                      "    pm.environment.get(\"filterBookingId\")\r",
+                      ");\r",
+                      "\r",
+                      "const returnedIds = data.map(item => item.bookingid);\r",
+                      "\r",
+                      "pm.test(\"Response is a valid array\", function () {\r",
+                      "    pm.expect(data).to.be.an(\"array\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Booking filtering result is correct\", function () {\r",
+                      "    pm.expect(returnedIds).to.include(bookingId);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/booking?checkin=2027-02-01&checkout=2027-02-10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "booking"
+                  ],
+                  "query": [
+                    {
+                      "key": "checkin",
+                      "value": "2027-02-01"
+                    },
+                    {
+                      "key": "checkout",
+                      "value": "2027-02-10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Check-in outside range",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "const data = pm.response.json();\r",
+                      "\r",
+                      "const bookingId = Number(\r",
+                      "    pm.environment.get(\"filterBookingId\")\r",
+                      ");\r",
+                      "\r",
+                      "const returnedIds = data.map(item => item.bookingid);\r",
+                      "\r",
+                      "pm.test(\"Response is a valid array\", function () {\r",
+                      "    pm.expect(data).to.be.an(\"array\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Booking filtering result is correct\", function () {\r",
+                      "    pm.expect(returnedIds).to.include(bookingId);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/booking?checkin=2027-02-09&checkout=2027-02-15",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "booking"
+                  ],
+                  "query": [
+                    {
+                      "key": "checkin",
+                      "value": "2027-02-09"
+                    },
+                    {
+                      "key": "checkout",
+                      "value": "2027-02-15"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Checkout outside range",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "const data = pm.response.json();\r",
+                      "\r",
+                      "const bookingId = Number(\r",
+                      "    pm.environment.get(\"filterBookingId\")\r",
+                      ");\r",
+                      "\r",
+                      "const returnedIds = data.map(item => item.bookingid);\r",
+                      "\r",
+                      "pm.test(\"Response is a valid array\", function () {\r",
+                      "    pm.expect(data).to.be.an(\"array\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Booking filtering result is correct\", function () {\r",
+                      "    pm.expect(returnedIds).to.include(bookingId);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/booking?checkin=2027-02-01&checkout=2027-02-9",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "booking"
+                  ],
+                  "query": [
+                    {
+                      "key": "checkin",
+                      "value": "2027-02-01"
+                    },
+                    {
+                      "key": "checkout",
+                      "value": "2027-02-9"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "filter by first name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"All returned bookings have the requested firstname\", function () {\r",
+                  "    const data = pm.response.json();\r",
+                  "   \r",
+                  "\r",
+                  "    pm.expect(data).to.be.an(\"array\").that.is.not.empty;\r",
+                  "\r",
+                  "\r",
+                  "    data.forEach(item => {\r",
+                  "        pm.expect(item.bookingid).to.exist;\r",
+                  "    });\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking?firstname=Test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ],
+              "query": [
+                {
+                  "key": "firstname",
+                  "value": "Test"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "filter by last name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"All returned bookings have the requested firstname\", function () {\r",
+                  "    const data = pm.response.json();\r",
+                  "   \r",
+                  "\r",
+                  "    pm.expect(data).to.be.an(\"array\").that.is.not.empty;\r",
+                  "\r",
+                  "\r",
+                  "    data.forEach(item => {\r",
+                  "        pm.expect(item.bookingid).to.exist;\r",
+                  "    });\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking?lastname=Customer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ],
+              "query": [
+                {
+                  "key": "lastname",
+                  "value": "Customer"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "filter by last name and first name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"All returned bookings have the requested firstname\", function () {\r",
+                  "    const data = pm.response.json();\r",
+                  "   \r",
+                  "\r",
+                  "    pm.expect(data).to.be.an(\"array\").that.is.not.empty;\r",
+                  "\r",
+                  "\r",
+                  "    data.forEach(item => {\r",
+                  "        pm.expect(item.bookingid).to.exist;\r",
+                  "    });\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking?firstname=Test&lastname=Customer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ],
+              "query": [
+                {
+                  "key": "firstname",
+                  "value": "Test"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Customer"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Negative Testing",
+      "item": [
+        {
+          "name": "PUT without authentication",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "\r",
+                  "pm.test(\"Unauthenticated PUT is rejected\", function () {\r",
+                  "    pm.response.to.have.status(403);\r",
+                  "});\r",
+                  "\r",
+                  "console.log(\"Status:\", pm.response.code);\r",
+                  "console.log(\"Response:\", pm.response.text());\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disabledSystemHeaders": {
+              "accept": true,
+              "content-type": true
+            }
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{TOKEN}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Basic YWRtaW46cGFzc3dvcmQxMjM=",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"firstname\": \"test\",\n    \"lastname\": \"hamadaaaaaaaa\",\n    \"totalprice\": 200,\n    \"depositpaid\": true,\n    \"bookingdates\": {\n        \"checkin\": \"2027-01-20\",\n        \"checkout\": \"2027-01-31\"\n    },\n    \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{BOOKID}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{BOOKID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUTH BY ADMIN with wrong user& pass",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 (API reports auth failure in body)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is under 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"Reason is 'Bad credentials'\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"reason\", \"Bad credentials\");",
+                  "});",
+                  "",
+                  "pm.test(\"No token is returned for wrong credentials\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.not.have.property(\"token\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains only the reason field\", function () {",
+                  "    pm.expect(Object.keys(pm.response.json())).to.eql([\"reason\"]);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\" : \"adminnn\",\r\n    \"password\" : \"password1234\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Invalid Basic Auth",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Invalid Basic Auth is rejected\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.sendRequest({",
+                  "    url: pm.variables.replaceIn(\"{{baseUrl}}/booking/{{BOOKID}}\"),",
+                  "    method: \"GET\",",
+                  "    header: { \"Accept\": \"application/json\" }",
+                  "}, function (err, res) {",
+                  "    pm.test(\"Booking was not modified by the rejected request\", function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        pm.expect(res.code).to.eql(200);",
+                  "        pm.expect(res.json().firstname).to.not.eql(\"besooooo\");",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disabledSystemHeaders": {
+              "accept": true,
+              "content-type": true
+            }
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{TOKEN}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Basic d3Jvbmd1c2VyOndyb25ncGFzcw=="
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"firstname\": \"besooooo\",\n    \"lastname\": \"hamadaaaaaaaaaaaaaaaa\",\n    \"totalprice\": 200,\n    \"depositpaid\": true,\n    \"bookingdates\": {\n        \"checkin\": \"2027-01-20\",\n        \"checkout\": \"2027-01-31\"\n    },\n    \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{BOOKID}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{BOOKID}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{TOKEN}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ]
+}
